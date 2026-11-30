@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="kk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OutfitMind AI — Экологиялық Сән және AI Стилист | OYLAB</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              50: '#F2F7F4',
+              100: '#E0ECE5',
+              200: '#C2D9CC',
+              700: '#234B37',
+              800: '#1B3B2B',
+              900: '#132A1E',
+              950: '#0B1A12',
+            },
+            beige: {
+              50: '#FCFBF9',
+              100: '#F4EFE6',
+              200: '#E8DFD1',
+              300: '#D9CBB6',
+              400: '#C2AE91',
+            },
+            gold: {
+              400: '#D4AF37',
+              500: '#B89428',
+            }
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FCFBF9;
+      color: #132A1E;
+    }
+    .font-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    .glass-nav {
+      background: rgba(252, 251, 249, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes pulseSlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    .animate-pulse-slow {
+      animation: pulseSlow 2.4s infinite ease-in-out;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #F4EFE6; }
+    ::-webkit-scrollbar-thumb { background: #234B37; border-radius: 9999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-forest-800 selection:text-beige-50 overflow-x-hidden">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Navigation Header -->
+  <header class="fixed top-0 inset-x-0 z-40 glass-nav border-b border-beige-200/80 transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Logo -->
+        <a href="#home" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-forest-800 text-beige-100 flex items-center justify-center shadow-sm group-hover:bg-forest-900 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M12 8a4 4 0 100 8 4 4 0 000-8z"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-editorial text-2xl font-bold tracking-tight text-forest-900 block leading-none">OutfitMind <span class="text-forest-700 italic">AI</span></span>
+            <span class="text-[11px] uppercase tracking-widest text-forest-700/80 font-medium">OYLAB • Кадастр 26-02</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-forest-900/80">
+          <a href="#home" class="hover:text-forest-800 transition py-1">Басты бет</a>
+          <a href="#stylist" class="hover:text-forest-800 transition py-1">AI Stylist</a>
+          <a href="#estimator" class="hover:text-forest-800 transition py-1">AI Бағалау</a>
+          <a href="#exchange" class="hover:text-forest-800 transition py-1">Smart Exchange</a>
+          <a href="#impact" class="hover:text-forest-800 transition py-1">Eco Impact</a>
+        </nav>
+
+        <!-- Action & API Status -->
+        <div class="hidden sm:flex items-center gap-3">
+          <button onclick="openModal('api-modal')" id="api-status-btn" class="flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold bg-forest-50 text-forest-800 border border-forest-200 hover:bg-forest-100 transition">
+            <span id="api-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="api-status-label">Gemini AI қосылған</span>
+          </button>
+          <a href="#stylist" class="px-5 py-2.5 rounded-full bg-forest-800 text-beige-50 text-sm font-medium hover:bg-forest-900 transition shadow-sm">
+            Образ жасау
+          </a>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl text-forest-900 hover:bg-beige-100 transition" aria-label="Мәзір">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-beige-50 border-b border-beige-200 px-4 pt-2 pb-6 space-y-2">
+      <a href="#home" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-forest-900 font-medium hover:bg-beige-100">Басты бет</a>
+      <a href="#stylist" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-forest-900 font-medium hover:bg-beige-100">AI Stylist</a>
+      <a href="#estimator" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-forest-900 font-medium hover:bg-beige-100">AI Бағалау</a>
+      <a href="#exchange" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-forest-900 font-medium hover:bg-beige-100">Smart Exchange</a>
+      <a href="#impact" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-forest-900 font-medium hover:bg-beige-100">Eco Impact</a>
+      <div class="pt-2 flex flex-wrap gap-2 px-4">
+        <button onclick="toggleMobileMenu(); openModal('api-modal')" class="w-full py-2.5 rounded-xl bg-forest-50 text-forest-800 border border-forest-200 text-xs font-semibold">
+          API кілтін баптау
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. HERO & HOME SECTION -->
+  <section id="home" class="pt-28 pb-20 lg:pt-36 lg:pb-28 bg-gradient-to-b from-beige-100/70 via-beige-50 to-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-12 items-center">
+        <!-- Left Content -->
+        <div class="lg:col-span-7 space-y-7 animate-fade-up">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white border border-beige-200 shadow-sm">
+            <span class="px-2 py-0.5 rounded-full bg-forest-800 text-beige-50 text-[11px] font-bold tracking-wider">OYLAB</span>
+            <span class="text-xs font-medium text-forest-800">Топ: Кадастр 26-02 • Эко-инновациялық жоба</span>
+          </div>
+
+          <h1 class="font-editorial text-4xl sm:text-5xl lg:text-6xl font-bold text-forest-900 leading-[1.12]">
+            Жасанды интеллект пен <span class="italic font-normal text-forest-700">экологиялық сән</span> үйлесімі
+          </h1>
+
+          <p class="text-base sm:text-lg text-forest-900/75 max-w-2xl leading-relaxed">
+            <strong>OutfitMind AI</strong> — киіміңізді сурет арқылы танып, гардеробыңыздағы бұйымдардан премиум деңгейдегі 3 дайын образ құрастыратын, нарықтық құнын теңгемен бағалайтын және киім алмасуға мүмкіндік беретін ақылды экожүйе.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#stylist" class="px-7 py-4 rounded-full bg-forest-800 text-beige-50 font-semibold text-sm sm:text-base hover:bg-forest-900 transition shadow-lg shadow-forest-900/15 flex items-center gap-2.5">
+              <span>Өз образыңды жаса</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+              </svg>
+            </a>
+            <a href="#exchange" class="px-7 py-4 rounded-full bg-white text-forest-900 border border-beige-300 font-semibold text-sm sm:text-base hover:bg-beige-100 transition">
+              Киім айырбастау
+            </a>
+          </div>
+
+          <!-- Project Quick Metrics -->
+          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-beige-200">
+            <div>
+              <p class="font-editorial text-2xl sm:text-3xl font-bold text-forest-800">Gemini AI</p>
+              <p class="text-xs text-forest-900/65 mt-0.5">Нақты суретті тану</p>
+            </div>
+            <div>
+              <p class="font-editorial text-2xl sm:text-3xl font-bold text-forest-800">3 Образ</p>
+              <p class="text-xs text-forest-900/65 mt-0.5">Бір киімге жеке стиль</p>
+            </div>
+            <div>
+              <p class="font-editorial text-2xl sm:text-3xl font-bold text-forest-800">-70% CO₂</p>
+              <p class="text-xs text-forest-900/65 mt-0.5">Қайта пайдалану әсері</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Editorial Fashion Banner -->
+        <div class="lg:col-span-5 relative">
+          <div class="relative rounded-3xl overflow-hidden shadow-2xl border border-beige-200 bg-beige-100 aspect-[4/5]">
+            <img
+              src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=85"
+              onerror="this.src='https://placehold.co/800x1000/1B3B2B/F4EFE6?text=OutfitMind+AI'"
+              alt="Экологиялық минималистік сән"
+              class="w-full h-full object-cover object-center"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-forest-950/75 via-transparent to-transparent"></div>
+            <div class="absolute bottom-6 left-6 right-6 p-5 rounded-2xl bg-white/90 backdrop-blur-md border border-white/60 shadow-lg">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-forest-800">AI Стиль Талдауы</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-forest-100 text-forest-800 text-[11px] font-semibold">100% Эко-мақта</span>
+              </div>
+              <p class="text-sm font-medium text-forest-900">«Минималистік бежевый тренч — күнделікті және іскерлік 3 түрлі образға үйлеседі»</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- About Project, AI Capabilities & Eco Fashion Cards -->
+      <div class="mt-20 grid md:grid-cols-3 gap-6">
+        <!-- Card 1: About Project -->
+        <div class="p-7 rounded-3xl bg-white border border-beige-200 shadow-sm hover:shadow-md transition">
+          <div class="w-12 h-12 rounded-2xl bg-beige-100 text-forest-800 flex items-center justify-center mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+          </div>
+          <span class="text-xs font-bold uppercase tracking-wider text-forest-700">Жоба туралы</span>
+          <h3 class="font-editorial text-2xl font-bold text-forest-900 mt-1 mb-2.5">OYLAB • Кадастр 26-02</h3>
+          <p class="text-sm text-forest-900/70 leading-relaxed">
+            <strong>OutfitMind AI</strong> — Кадастр 26-02 тобының <strong>OYLAB</strong> командасы әзірлеген инновациялық платформа. Мақсатымыз — цифрлық технологиялар арқылы тұрақты даму мен саналы тұтыну мәдениетін қалыптастыру.
+          </p>
+        </div>
+
+        <!-- Card 2: AI Capabilities -->
+        <div class="p-7 rounded-3xl bg-forest-800 text-beige-50 shadow-sm hover:shadow-md transition">
+          <div class="w-12 h-12 rounded-2xl bg-forest-700 text-beige-100 flex items-center justify-center mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+          </div>
+          <span class="text-xs font-bold uppercase tracking-wider text-beige-300">AI Мүмкіндіктері</span>
+          <h3 class="font-editorial text-2xl font-bold text-white mt-1 mb-2.5">Компьютерлік көру және талдау</h3>
+          <p class="text-sm text-beige-100/80 leading-relaxed">
+            Жасанды интеллект жүктелген киім суретінен оның түрін, реңкін, матасын және стилін дәл анықтайды. Нәтижесінде жеке 3 капсулалық образ бен теңгедегі нарықтық құнын есептейді.
+          </p>
+        </div>
+
+        <!-- Card 3: Eco Fashion -->
+        <div class="p-7 rounded-3xl bg-beige-100 border border-beige-200 shadow-sm hover:shadow-md transition">
+          <div class="w-12 h-12 rounded-2xl bg-white text-forest-800 flex items-center justify-center mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+          </div>
+          <span class="text-xs font-bold uppercase tracking-wider text-forest-700">Экологиялық сән</span>
+          <h3 class="font-editorial text-2xl font-bold text-forest-900 mt-1 mb-2.5">Екінші өмір және Smart Exchange</h3>
+          <p class="text-sm text-forest-900/75 leading-relaxed">
+            Жыл сайын миллиондаған тонна тоқыма қалдыққа кетеді. Біздің платформа киімдерді тастамай, жаңа образдармен үйлестіруге немесе басқа қатысушылармен тиімді айырбастауға көмектеседі.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. AI STYLIST SECTION -->
+  <section id="stylist" class="py-20 lg:py-28 bg-white border-t border-beige-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-forest-700">01 • Жасанды интеллект стилисті</span>
+          <h2 class="font-editorial text-3xl sm:text-4xl lg:text-5xl font-bold text-forest-900 mt-2">AI Stylist — Киімді талдау</h2>
+          <p class="text-forest-900/70 mt-2 max-w-2xl text-sm sm:text-base">
+            Киімнің фотосуретін жүктеңіз. Нақты Gemini AI суретті талдап, киімнің сипаттамасын және 3 түрлі сәнді образ ұсынады.
+          </p>
+        </div>
+        <button onclick="openModal('api-modal')" class="self-start md:self-auto px-4 py-2 rounded-full bg-beige-100 hover:bg-beige-200 text-forest-900 text-xs font-semibold border border-beige-300 transition flex items-center gap-2">
+          <svg class="w-4 h-4 text-forest-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+          </svg>
+          <span>Gemini API баптаулары</span>
+        </button>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8 items-start">
+        <!-- Upload & Preview Column -->
+        <div class="lg:col-span-5 bg-beige-50 p-6 sm:p-8 rounded-3xl border border-beige-200">
+          <h3 class="font-semibold text-forest-900 text-lg mb-4">1. Киім суретін жүктеңіз</h3>
+
+          <!-- Dropzone -->
+          <div id="dropzone" onclick="document.getElementById('clothing-input').click()" class="relative border-2 border-dashed border-forest-700/35 hover:border-forest-800 bg-white rounded-2xl p-6 text-center cursor-pointer transition group min-h-[280px] flex flex-col items-center justify-center overflow-hidden">
+            <input type="file" id="clothing-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+
+            <!-- Empty State -->
+            <div id="upload-placeholder" class="space-y-3">
+              <div class="w-14 h-14 rounded-2xl bg-forest-50 text-forest-800 mx-auto flex items-center justify-center group-hover:scale-105 transition">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+              </div>
+              <p class="text-sm font-semibold text-forest-900">Суретті таңдаңыз немесе осында сүйреңіз</p>
+              <p class="text-xs text-forest-900/60">PNG, JPG, WEBP форматтары (5 МБ дейін)</p>
+            </div>
+
+            <!-- Image Preview -->
+            <div id="preview-wrapper" class="hidden w-full h-full flex flex-col items-center">
+              <img id="clothing-preview" src="" alt="Жүктелген киім" class="max-h-64 w-auto rounded-xl object-contain shadow-sm" />
+              <span class="mt-3 text-xs font-medium text-forest-700 bg-forest-50 px-3 py-1 rounded-full">Басқа сурет жүктеу үшін басыңыз</span>
+            </div>
+          </div>
+
+          <!-- Sample Presets for Quick Testing -->
+          <div class="mt-5">
+            <p class="text-xs font-semibold text-forest-900/70 mb-2.5">Немесе дайын үлгілерден таңдаңыз:</p>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button type="button" onclick="selectSampleClothing('https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=600&q=80', 'Бежевый зығыр пиджак')" class="p-2 rounded-xl bg-white border border-beige-200 hover:border-forest-800 transition text-left group">
+                <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=200&q=70" onerror="this.src='https://placehold.co/150x150/E8DFD1/1B3B2B?text=Пиджак'" alt="Пиджак" class="w-full h-14 object-cover rounded-lg mb-1.5" />
+                <span class="text-[11px] font-medium text-forest-900 block truncate">Зығыр пиджак</span>
+              </button>
+              <button type="button" onclick="selectSampleClothing('https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=600&q=80', 'Классикалық көк джинсы')" class="p-2 rounded-xl bg-white border border-beige-200 hover:border-forest-800 transition text-left group">
+                <img src="https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=200&q=70" onerror="this.src='https://placehold.co/150x150/E8DFD1/1B3B2B?text=Джинсы'" alt="Джинсы" class="w-full h-14 object-cover rounded-lg mb-1.5" />
+                <span class="text-[11px] font-medium text-forest-900 block truncate">Эко-джинсы</span>
+              </button>
+              <button type="button" onclick="selectSampleClothing('https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80', 'Жасыл жібек көйлек')" class="p-2 rounded-xl bg-white border border-beige-200 hover:border-forest-800 transition text-left group">
+                <img src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=200&q=70" onerror="this.src='https://placehold.co/150x150/E8DFD1/1B3B2B?text=Көйлек'" alt="Көйлек" class="w-full h-14 object-cover rounded-lg mb-1.5" />
+                <span class="text-[11px] font-medium text-forest-900 block truncate">Жібек көйлек</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Analyze Button -->
+          <button id="analyze-btn" onclick="analyzeClothingWithAI()" class="mt-6 w-full py-4 rounded-2xl bg-forest-800 text-beige-50 font-semibold text-sm hover:bg-forest-900 transition shadow-md flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            <span>AI арқылы киімді талдау</span>
+          </button>
+        </div>
+
+        <!-- AI Analysis Results Column -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Initial Ready State -->
+          <div id="stylist-empty-state" class="bg-beige-50/60 border border-beige-200 rounded-3xl p-10 text-center min-h-[420px] flex flex-col items-center justify-center">
+            <div class="w-16 h-16 rounded-full bg-beige-100 text-forest-800 flex items-center justify-center mb-4">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+              </svg>
+            </div>
+            <h4 class="font-editorial text-2xl font-bold text-forest-900">AI талдау нәтижесі осында шығады</h4>
+            <p class="text-sm text-forest-900/65 max-w-md mt-2">
+              Сол жақтан киім суретін жүктеңіз немесе дайын үлгіні таңдап, «AI арқылы киімді талдау» батырмасын басыңыз.
+            </p>
+          </div>
+
+          <!-- Loading State -->
+          <div id="stylist-loading-state" class="hidden bg-white border border-beige-200 rounded-3xl p-10 text-center min-h-[420px] flex flex-col items-center justify-center">
+            <div class="w-14 h-14 border-4 border-forest-200 border-t-forest-800 rounded-full animate-spin mb-5"></div>
+            <h4 class="font-editorial text-2xl font-bold text-forest-900">Gemini AI суретті зерттеуде...</h4>
+            <p class="text-sm text-forest-900/70 mt-2 max-w-md">
+              Киімнің түрі, түсі, текстурасы анықталып, 3 сәнді капсулалық образ құрастырылуда.
+            </p>
+          </div>
+
+          <!-- Error / API Key Required Banner -->
+          <div id="stylist-error-state" class="hidden bg-amber-50 border border-amber-200 rounded-3xl p-8">
+            <div class="flex items-start gap-4">
+              <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+              </div>
+              <div class="space-y-2">
+                <h4 class="font-bold text-amber-950 text-base">Нақты AI талдауы орындалмады (API кілті қажет)</h4>
+                <p id="stylist-error-msg" class="text-sm text-amber-900/85 leading-relaxed">
+                  Біз жалған AI нәтижесін көрсетпейміз. Нақты сурет талдауын іске қосу үшін Gemini API кілтін қосыңыз немесе интернет байланысын тексеріңіз.
+                </p>
+                <div class="pt-2">
+                  <button onclick="openModal('api-modal')" class="px-5 py-2.5 rounded-xl bg-forest-800 text-beige-50 text-xs font-semibold hover:bg-forest-900 transition">
+                    API кілтін қосу жолын көру
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real AI Result Container -->
+          <div id="stylist-results-state" class="hidden space-y-6 animate-fade-up">
+            <!-- Detected Clothing Metadata Card -->
+            <div class="bg-forest-900 text-beige-50 rounded-3xl p-6 sm:p-7 shadow-lg">
+              <div class="flex items-center justify-between border-b border-forest-700 pb-4 mb-5">
+                <div>
+                  <span class="text-[11px] uppercase tracking-widest text-beige-300 font-semibold">Gemini AI Vision Талдауы</span>
+                  <h3 id="ai-detected-title" class="font-editorial text-2xl sm:text-3xl font-bold text-white mt-0.5">—</h3>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-semibold">
+                  Нақты AI нәтижесі ✓
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div class="bg-forest-800/80 p-3.5 rounded-2xl border border-forest-700">
+                  <span class="text-[11px] text-beige-300 block">Киім түрі</span>
+                  <strong id="ai-type" class="text-sm text-white font-semibold mt-0.5 block">—</strong>
+                </div>
+                <div class="bg-forest-800/80 p-3.5 rounded-2xl border border-forest-700">
+                  <span class="text-[11px] text-beige-300 block">Негізгі түсі</span>
+                  <strong id="ai-color" class="text-sm text-white font-semibold mt-0.5 block">—</strong>
+                </div>
+                <div class="bg-forest-800/80 p-3.5 rounded-2xl border border-forest-700">
+                  <span class="text-[11px] text-beige-300 block">Стилі</span>
+                  <strong id="ai-style" class="text-sm text-white font-semibold mt-0.5 block">—</strong>
+                </div>
+                <div class="bg-forest-800/80 p-3.5 rounded-2xl border border-forest-700">
+                  <span class="text-[11px] text-beige-300 block">Эко-кеңес</span>
+                  <strong id="ai-eco-note" class="text-sm text-emerald-300 font-semibold mt-0.5 block">—</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3 Recommended Outfits -->
+            <div>
+              <h4 class="font-editorial text-2xl font-bold text-forest-900 mb-4">AI ұсынған 3 дайын образ</h4>
+              <div id="ai-outfits-grid" class="grid sm:grid-cols-3 gap-4">
+                <!-- Populated dynamically from Gemini AI -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. AI PRICE ESTIMATOR SECTION -->
+  <section id="estimator" class="py-20 lg:py-28 bg-beige-100/70 border-t border-beige-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest text-forest-700">02 • Ақылды бағалау жүйесі</span>
+        <h2 class="font-editorial text-3xl sm:text-4xl lg:text-5xl font-bold text-forest-900 mt-2">AI Price Estimator</h2>
+        <p class="text-forest-900/70 mt-2 text-sm sm:text-base">
+          Киімнің түрін, брендін және жағдайын көрсетіңіз — жүйе қайта сату немесе айырбастау құнын теңгемен (₸) есептеп береді.
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <!-- Form Card -->
+        <form id="price-form" onsubmit="calculateClothingPrice(event)" class="lg:col-span-7 bg-white p-6 sm:p-9 rounded-3xl border border-beige-200 shadow-sm space-y-5">
+          <div class="grid sm:grid-cols-2 gap-5">
+            <!-- Clothing Type -->
+            <div>
+              <label for="est-type" class="block text-xs font-bold uppercase tracking-wider text-forest-900 mb-2">Киім түрі</label>
+              <select id="est-type" required class="w-full px-4 py-3.5 rounded-xl bg-beige-50 border border-beige-300 text-forest-900 text-sm font-medium focus:outline-none focus:border-forest-800">
+                <option value="coat">Пальто / Тренч</option>
+                <option value="blazer">Пиджак / Жакет</option>
+                <option value="dress">Көйлек</option>
+                <option value="jeans">Джинсы / Шалбар</option>
+                <option value="sweater">Жемпір / Кардиган</option>
+                <option value="shoes">Аяқ киім</option>
+                <option value="bag">Сөмке / Аксессуар</option>
+              </select>
+            </div>
+
+            <!-- Brand -->
+            <div>
+              <label for="est-brand" class="block text-xs font-bold uppercase tracking-wider text-forest-900 mb-2">Бренді</label>
+              <select id="est-brand" required class="w-full px-4 py-3.5 rounded-xl bg-beige-50 border border-beige-300 text-forest-900 text-sm font-medium focus:outline-none focus:border-forest-800">
+                <option value="mass_eco">H&M Conscious / Zara Join Life</option>
+                <option value="mid_premium">Massimo Dutti / COS / Mango</option>
+                <option value="denim_classic">Levi's / Tommy Hilfiger</option>
+                <option value="local_kazakh">Отандық эко-бренд (Qazaq Republic / Local)</option>
+                <option value="luxury">Премиум / Люкс сегмент</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Condition Radio Cards -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-forest-900 mb-2.5">Киімнің жағдайы</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="condition" value="new" class="peer sr-only" checked />
+                <div class="p-3.5 rounded-xl border border-beige-300 bg-beige-50 peer-checked:bg-forest-800 peer-checked:text-beige-50 peer-checked:border-forest-800 transition text-center">
+                  <span class="text-xs font-bold block">Жаңа</span>
+                  <span class="text-[10px] opacity-75">Биркасымен</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="condition" value="excellent" class="peer sr-only" />
+                <div class="p-3.5 rounded-xl border border-beige-300 bg-beige-50 peer-checked:bg-forest-800 peer-checked:text-beige-50 peer-checked:border-forest-800 transition text-center">
+                  <span class="text-xs font-bold block">Өте жақсы</span>
+                  <span class="text-[10px] opacity-75">1-2 рет киілген</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="condition" value="good" class="peer sr-only" />
+                <div class="p-3.5 rounded-xl border border-beige-300 bg-beige-50 peer-checked:bg-forest-800 peer-checked:text-beige-50 peer-checked:border-forest-800 transition text-center">
+                  <span class="text-xs font-bold block">Жақсы</span>
+                  <span class="text-[10px] opacity-75">Таза, ұқыпты</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="condition" value="fair" class="peer sr-only" />
+                <div class="p-3.5 rounded-xl border border-beige-300 bg-beige-50 peer-checked:bg-forest-800 peer-checked:text-beige-50 peer-checked:border-forest-800 transition text-center">
+                  <span class="text-xs font-bold block">Орташа</span>
+                  <span class="text-[10px] opacity-75">Апсайклингке</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Material / Notes -->
+          <div>
+            <label for="est-material" class="block text-xs font-bold uppercase tracking-wider text-forest-900 mb-2">Мата құрамы (қосымша)</label>
+            <input type="text" id="est-material" placeholder="Мысалы: 100% табиғи зығыр, кашемир немесе органикалық мақта" class="w-full px-4 py-3.5 rounded-xl bg-beige-50 border border-beige-300 text-forest-900 text-sm focus:outline-none focus:border-forest-800" />
+          </div>
+
+          <button type="submit" id="estimate-btn" class="w-full py-4 rounded-2xl bg-forest-800 text-beige-50 font-semibold text-sm hover:bg-forest-900 transition shadow-md">
+            Бағасын теңгемен есептеу
+          </button>
+        </form>
+
+        <!-- Result Card -->
+        <div class="lg:col-span-5">
+          <div id="price-result-card" class="bg-forest-900 text-beige-50 p-7 sm:p-9 rounded-3xl shadow-xl border border-forest-700 relative overflow-hidden">
+            <div class="flex items-center justify-between mb-6">
+              <span class="px-3 py-1 rounded-full bg-forest-800 text-beige-200 text-xs font-semibold border border-forest-700">Нарықтық бағалау</span>
+              <span id="price-source-badge" class="text-xs text-emerald-300 font-medium">Алгоритм + AI талдау</span>
+            </div>
+
+            <p class="text-xs uppercase tracking-widest text-beige-300">Ұсынылатын әділ баға диапазоны:</p>
+            <div class="my-3 flex items-baseline gap-2">
+              <span id="estimated-price-range" class="font-editorial text-4xl sm:text-5xl font-bold text-white">18 500 – 23 000 ₸</span>
+            </div>
+
+            <p id="price-explanation" class="text-sm text-beige-100/80 leading-relaxed mb-6">
+              Бұл баға киімнің бренд құндылығы, сақталу деңгейі және экологиялық сұраныс индексіне негізделіп есептелді.
+            </p>
+
+            <div class="grid grid-cols-2 gap-3 pt-5 border-t border-forest-700">
+              <div class="bg-forest-800/90 p-3.5 rounded-2xl">
+                <span class="text-[11px] text-beige-300 block">Эко-ұпай</span>
+                <strong id="price-eco-points" class="text-base text-emerald-300 font-bold">+450 EcoPoints</strong>
+              </div>
+              <div class="bg-forest-800/90 p-3.5 rounded-2xl">
+                <span class="text-[11px] text-beige-300 block">Су үнемі</span>
+                <strong id="price-water-saved" class="text-base text-white font-bold">2 700 литр</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SMART EXCHANGE SECTION -->
+  <section id="exchange" class="py-20 lg:py-28 bg-white border-t border-beige-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-forest-700">03 • Саналы гардероб алмасуы</span>
+          <h2 class="font-editorial text-3xl sm:text-4xl lg:text-5xl font-bold text-forest-900 mt-2">Smart Exchange</h2>
+          <p class="text-forest-900/70 mt-2 max-w-2xl text-sm sm:text-base">
+            Өзіңіз кимейтін сапалы киімдерді басқа қатысушылардың стильді бұйымдарына еш шығынсыз айырбастаңыз.
+          </p>
+        </div>
+
+        <button onclick="openModal('add-item-modal')" class="self-start md:self-auto px-5 py-3 rounded-full bg-forest-800 text-beige-50 text-sm font-semibold hover:bg-forest-900 transition shadow-sm flex items-center gap-2">
+          <span>+ Киім қосу</span>
+        </button>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div class="flex flex-wrap gap-2 mb-8">
+        <button onclick="filterExchange('all', this)" class="exchange-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-forest-800 text-beige-50 transition">Барлығы</button>
+        <button onclick="filterExchange('outerwear', this)" class="exchange-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-beige-100 text-forest-900 hover:bg-beige-200 transition">Сырт киім</button>
+        <button onclick="filterExchange('dresses', this)" class="exchange-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-beige-100 text-forest-900 hover:bg-beige-200 transition">Көйлектер</button>
+        <button onclick="filterExchange('casual', this)" class="exchange-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-beige-100 text-forest-900 hover:bg-beige-200 transition">Күнделікті</button>
+        <button onclick="filterExchange('accessories', this)" class="exchange-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-beige-100 text-forest-900 hover:bg-beige-200 transition">Аксессуарлар</button>
+      </div>
+
+      <!-- Clothing Cards Grid -->
+      <div id="exchange-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. ECO IMPACT SECTION -->
+  <section id="impact" class="py-20 lg:py-28 bg-forest-900 text-beige-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-14">
+        <span class="text-xs font-bold uppercase tracking-widest text-beige-300">04 • Экологиялық статистика</span>
+        <h2 class="font-editorial text-3xl sm:text-4xl lg:text-5xl font-bold text-white mt-2">Eco Impact — Табиғатқа қосқан үлес</h2>
+        <p class="text-beige-100/75 mt-3 text-sm sm:text-base">
+          Әрбір қайта пайдаланылған немесе айырбасталған киім мыңдаған литр ауыз суды және атмосфераға бөлінетін көмірқышқыл газын үнемдейді.
+        </p>
+      </div>
+
+      <!-- Platform Global Stats -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-14">
+        <div class="p-6 rounded-3xl bg-forest-800/80 border border-forest-700">
+          <span class="text-xs font-semibold text-beige-300">Қайта пайдаланылған киімдер</span>
+          <p class="font-editorial text-4xl font-bold text-white mt-2" id="stat-clothes">1 480+</p>
+          <p class="text-xs text-emerald-300 mt-2">↑ Осы айда +18% өсім</p>
+        </div>
+        <div class="p-6 rounded-3xl bg-forest-800/80 border border-forest-700">
+          <span class="text-xs font-semibold text-beige-300">Үнемделген таза су</span>
+          <p class="font-editorial text-4xl font-bold text-white mt-2" id="stat-water">3.99 млн л</p>
+          <p class="text-xs text-beige-200/70 mt-2">1 мақта жейде = 2 700 л су</p>
+        </div>
+        <div class="p-6 rounded-3xl bg-forest-800/80 border border-forest-700">
+          <span class="text-xs font-semibold text-beige-300">Азайтылған CO₂ газы</span>
+          <p class="font-editorial text-4xl font-bold text-white mt-2" id="stat-co2">11 840 кг</p>
+          <p class="text-xs text-emerald-300 mt-2">540 ағаш отырғызумен тең</p>
+        </div>
+        <div class="p-6 rounded-3xl bg-forest-800/80 border border-forest-700">
+          <span class="text-xs font-semibold text-beige-300">Тоқыма қалдығы азайды</span>
+          <p class="font-editorial text-4xl font-bold text-white mt-2" id="stat-waste">940 кг</p>
+          <p class="text-xs text-beige-200/70 mt-2">Полигондарға жіберілмеді</p>
+        </div>
+      </div>
+
+      <!-- Interactive Personal Eco Calculator -->
+      <div class="bg-beige-100 text-forest-900 rounded-3xl p-7 sm:p-10 shadow-xl">
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 space-y-5">
+            <span class="px-3 py-1 rounded-full bg-forest-800 text-beige-50 text-xs font-semibold">Интерактивті калькулятор</span>
+            <h3 class="font-editorial text-3xl font-bold text-forest-900">Сіздің жеке экологиялық әсеріңізді есептеңіз</h3>
+            <p class="text-sm text-forest-900/75">
+              Жылына неше киімді жаңадан сатып алудың орнына айырбастауға немесе қайта сәндеуге дайынсыз? Жүгірткіні жылжытыңыз:
+            </p>
+
+            <div class="pt-2">
+              <div class="flex justify-between text-sm font-bold mb-2">
+                <span>Жылдық айырбасталатын киім саны:</span>
+                <span id="slider-clothes-val" class="text-forest-800 text-lg">8 киім / жыл</span>
+              </div>
+              <input type="range" id="eco-slider" min="1" max="30" value="8" oninput="updateEcoImpact(this.value)" class="w-full h-2.5 bg-beige-300 rounded-lg appearance-none cursor-pointer accent-forest-800" />
+              <div class="flex justify-between text-[11px] text-forest-900/60 mt-1">
+                <span>1 киім</span>
+                <span>15 киім</span>
+                <span>30 киім</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 grid sm:grid-cols-3 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-beige-200 text-center">
+              <span class="text-2xl">💧</span>
+              <p id="personal-water" class="font-editorial text-2xl sm:text-3xl font-bold text-forest-800 mt-2">21 600 л</p>
+              <span class="text-xs text-forest-900/70 block mt-1">Су үнемделеді</span>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-beige-200 text-center">
+              <span class="text-2xl">🌿</span>
+              <p id="personal-co2" class="font-editorial text-2xl sm:text-3xl font-bold text-forest-800 mt-2">64 кг</p>
+              <span class="text-xs text-forest-900/70 block mt-1">CO₂ азаяды</span>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-beige-200 text-center">
+              <span class="text-2xl">💰</span>
+              <p id="personal-money" class="font-editorial text-2xl sm:text-3xl font-bold text-forest-800 mt-2">120 000 ₸</p>
+              <span class="text-xs text-forest-900/70 block mt-1">Бюджет үнемі</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-forest-950 text-beige-200/80 py-14 border-t border-forest-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-3 gap-10 pb-10 border-b border-forest-800/80">
+        <div>
+          <span class="font-editorial text-2xl font-bold text-white">OutfitMind <span class="italic font-normal text-beige-300">AI</span></span>
+          <p class="text-sm text-beige-200/70 mt-3 max-w-sm leading-relaxed">
+            Жасанды интеллект арқылы киімді суреттен танып, экологиялық сән мәдениетін дамытатын заманауи цифрлық платформа.
+          </p>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-widest text-white mb-4">Жоба авторлары</h4>
+          <ul class="space-y-2 text-sm">
+            <li>Команда: <strong class="text-white">OYLAB</strong></li>
+            <li>Топ: <strong class="text-white">Кадастр 26-02</strong></li>
+            <li>Жыл: <strong class="text-white">2026</strong></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-widest text-white mb-4">Басқару және жариялау</h4>
+          <div class="flex flex-wrap gap-2.5">
+            <button onclick="openModal('api-modal')" class="px-4 py-2 rounded-xl bg-forest-800 hover:bg-forest-700 text-white text-xs font-semibold transition">
+              API кілтін қосу
+            </button>
+            <button onclick="openModal('publish-modal')" class="px-4 py-2 rounded-xl bg-beige-100 hover:bg-white text-forest-900 text-xs font-semibold transition">
+              Сайтты жариялау жолы
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-beige-200/60 gap-3">
+        <p>© 2026 OutfitMind AI — Барлық құқықтар қорғалған. OYLAB (Кадастр 26-02).</p>
+        <p>Экологиялық сән • Gemini AI интеграциясы</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: GEMINI API KEY CONFIGURATION -->
+  <div id="api-modal" class="hidden fixed inset-0 z-50 bg-forest-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-beige-200 animate-fade-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-editorial text-2xl font-bold text-forest-900">Gemini AI API Баптаулары</h3>
+        <button onclick="closeModal('api-modal')" class="p-2 rounded-full hover:bg-beige-100 text-forest-900">✕</button>
+      </div>
+      <p class="text-sm text-forest-900/75 leading-relaxed mb-4">
+        Бұл сайт <strong>Google Gemini AI</strong> моделімен тікелей жұмыс істейді. Егер кіріктірілген кілт шектеулі болса, төмендегі қадамдар арқылы өз тегін API кілтіңізді қоса аласыз:
+      </p>
+      <ol class="text-xs text-forest-900/80 space-y-2 bg-beige-50 p-4 rounded-2xl border border-beige-200 mb-5 list-decimal list-inside">
+        <li><strong>Google AI Studio</strong> (aistudio.google.com) сайтына кіріңіз.</li>
+        <li>«Get API key» → «Create API key» батырмасын басыңыз.</li>
+        <li>Алынған кілтті көшіріп, төмендегі өріске енгізіңіз.</li>
+      </ol>
+      <div class="space-y-3">
+        <label class="block text-xs font-bold text-forest-900">Жеке Gemini API кілті (міндетті емес):</label>
+        <input type="password" id="custom-api-key-input" placeholder="AIzaSy..." class="w-full px-4 py-3 rounded-xl bg-beige-50 border border-beige-300 text-sm focus:outline-none focus:border-forest-800" />
+        <div class="flex gap-3 pt-2">
+          <button onclick="saveCustomApiKey()" class="flex-1 py-3 rounded-xl bg-forest-800 text-beige-50 text-xs font-semibold hover:bg-forest-900 transition">
+            Кілтті сақтау
+          </button>
+          <button onclick="clearCustomApiKey()" class="px-4 py-3 rounded-xl bg-beige-100 text-forest-900 text-xs font-semibold hover:bg-beige-200 transition">
+            Әдепкі күйге қайтару
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: SEND EXCHANGE OFFER -->
+  <div id="exchange-modal" class="hidden fixed inset-0 z-50 bg-forest-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-beige-200 animate-fade-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-editorial text-2xl font-bold text-forest-900">Айырбастау ұсынысы</h3>
+        <button onclick="closeModal('exchange-modal')" class="p-2 rounded-full hover:bg-beige-100 text-forest-900">✕</button>
+      </div>
+      <div id="exchange-target-info" class="p-3.5 rounded-2xl bg-beige-50 border border-beige-200 mb-4 text-sm font-medium text-forest-900">
+        <!-- Populated dynamically -->
+      </div>
+      <form onsubmit="submitExchangeOffer(event)" class="space-y-4">
+        <input type="hidden" id="exchange-target-id" />
+        <div>
+          <label class="block text-xs font-bold text-forest-900 mb-1.5">Айырбасқа ұсынатын өз киіміңіз:</label>
+          <input type="text" id="offer-item-name" required placeholder="Мысалы: Бежевый кашемир жемпір (M өлшемі)" class="w-full px-4 py-3 rounded-xl bg-beige-50 border border-beige-300 text-sm focus:outline-none focus:border-forest-800" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-forest-900 mb-1.5">Байланыс нөміріңіз немесе Telegram:</label>
+          <input type="text" id="offer-contact" required placeholder="+7 (777) 000-00-00 немесе @username" class="w-full px-4 py-3 rounded-xl bg-beige-50 border border-beige-300 text-sm focus:outline-none focus:border-forest-800" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-forest-900 mb-1.5">Қосымша хабарлама:</label>
+          <textarea id="offer-message" rows="2" placeholder="Алматы қаласында кездесіп айырбастауға болады..." class="w-full px-4 py-3 rounded-xl bg-beige-50 border border-beige-300 text-sm focus:outline-none focus:border-forest-800"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-forest-800 text-beige-50 font-semibold text-sm hover:bg-forest-900 transition">
+          Ұсынысты жіберу
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ADD NEW ITEM TO EXCHANGE -->
+  <div id="add-item-modal" class="hidden fixed inset-0 z-50 bg-forest-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-beige-200 animate-fade-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-editorial text-2xl font-bold text-forest-900">Каталогқа киім қосу</h3>
+        <button onclick="closeModal('add-item-modal')" class="p-2 rounded-full hover:bg-beige-100 text-forest-900">✕</button>
+      </div>
+      <form onsubmit="addNewExchangeItem(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-forest-900 mb-1.5">Киім атауы:</label>
+          <input type="text" id="new-item-title" required placeholder="Мысалы: Зығыр жазғы көйлек" class="w-full px-4 py-3 rounded-xl bg-beige-50 border border-beige-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-forest-900 mb-1.5">Санаты:</label>
+            <select id="new-item-category" class="w-full px-3.5 py-3 rounded-xl bg-beige-50 border border-beige-300 text-sm">
+              <option value="outerwear">Сырт киім</option>
+              <option value="dresses">Көйлектер</option>
+              <option value="casual">Күнделікті</option>
+              <option value="accessories">Аксессуарлар</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-forest-900 mb-1.5">Өлшемі:</label>
+            <select id="new-item-size" class="w-full px-3.5 py-3 rounded-xl bg-beige-50 border border-beige-300 text-sm">
+              <option value="XS">XS</option>
+              <option value="S">S</option>
+              <option value="M" selected>M</option>
+              <option value="L">L</option>
+              <option value="XL">XL</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-forest-900 mb-1.5">Қысқаша сипаттамасы:</label>
+          <textarea id="new-item-desc" required rows="2" placeholder="Табиғи мата, өте жақсы күйде, бежевый түсті..." class="w-full px-4 py-3 rounded-xl bg-beige-50 border border-beige-300 text-sm"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-forest-800 text-beige-50 font-semibold text-sm hover:bg-forest-900 transition">
+          Жариялау
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: PUBLISHING GUIDE -->
+  <div id="publish-modal" class="hidden fixed inset-0 z-50 bg-forest-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-beige-200 animate-fade-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-editorial text-2xl font-bold text-forest-900">Сайтты жариялау және бөлісу</h3>
+        <button onclick="closeModal('publish-modal')" class="p-2 rounded-full hover:bg-beige-100 text-forest-900">✕</button>
+      </div>
+      <p class="text-sm text-forest-900/75 leading-relaxed mb-4">
+        <strong>OutfitMind AI</strong> (OYLAB • Кадастр 26-02) сайты толық дайын күйде құрастырылды. Оны басқаларға көрсету үшін:
+      </p>
+      <div class="space-y-3 text-xs text-forest-900/85 bg-beige-50 p-4 rounded-2xl border border-beige-200 mb-5">
+        <p><strong>1. Алдын ала қарау (Preview):</strong> Оң жақ жоғарғы бұрыштағы <em>Preview</em> режимінде сайттың барлық батырмалары мен AI функцияларын тікелей тексеріңіз.</p>
+        <p><strong>2. Сілтемемен бөлісу:</strong> Жоғарғы панельдегі <em>Share / Publish</em> батырмасын басу арқылы сайттың тікелей сілтемесін жасап, қорғау комиссиясына немесе достарыңызға жібере аласыз.</p>
+        <p><strong>3. Дербес хостинг:</strong> Файлды жүктеп алып, Vercel, Netlify немесе GitHub Pages платформаларына 10 секундта тегін жариялауға болады.</p>
+      </div>
+      <button onclick="closeModal('publish-modal')" class="w-full py-3 rounded-xl bg-forest-800 text-beige-50 text-xs font-semibold hover:bg-forest-900 transition">
+        Түсінікті
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // STATE & GEMINI API CONFIGURATION
+    // ==========================================
+    const DEFAULT_API_KEY = ""; // Runtime environment injects key automatically when empty
+    let selectedImageBase64 = null;
+    let selectedImageMime = "image/jpeg";
+    let selectedSampleLabel = "";
+
+    function getActiveApiKey() {
+      const savedKey = localStorage.getItem("outfitmind_gemini_key");
+      return savedKey && savedKey.trim() !== "" ? savedKey.trim() : DEFAULT_API_KEY;
+    }
+
+    function updateApiStatusUI() {
+      const customKey = localStorage.getItem("outfitmind_gemini_key");
+      const label = document.getElementById("api-status-label");
+      if (customKey) {
+        label.textContent = "Жеке API кілт белсенді";
+      } else {
+        label.textContent = "Gemini AI қосылған";
+      }
+    }
+
+    function saveCustomApiKey() {
+      const val = document.getElementById("custom-api-key-input").value.trim();
+      if (!val) {
+        showToast("API кілтін енгізіңіз", "warning");
+        return;
+      }
+      localStorage.setItem("outfitmind_gemini_key", val);
+      updateApiStatusUI();
+      closeModal("api-modal");
+      showToast("Жеке Gemini API кілті сәтті сақталды!", "success");
+    }
+
+    function clearCustomApiKey() {
+      localStorage.removeItem("outfitmind_gemini_key");
+      document.getElementById("custom-api-key-input").value = "";
+      updateApiStatusUI();
+      closeModal("api-modal");
+      showToast("Әдепкі Gemini API баптауы қалпына келтірілді.", "info");
+    }
+
+    // ==========================================
+    // TOAST & MODAL HELPERS
+    // ==========================================
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = {
+        success: "bg-forest-900 text-beige-50 border-forest-700",
+        warning: "bg-amber-900 text-amber-50 border-amber-700",
+        info: "bg-white text-forest-900 border-beige-300"
+      };
+      toast.className = `pointer-events-auto px-4 py-3.5 rounded-2xl border shadow-xl text-xs font-semibold flex items-center justify-between gap-3 animate-fade-up ${colors[type] || colors.success}`;
+      toast.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="opacity-70 hover:opacity-100">✕</button>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 4200);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById("mobile-menu").classList.toggle("hidden");
+    }
+
+    // ==========================================
+    // AI STYLIST: IMAGE UPLOAD & SAMPLE SELECTION
+    // ==========================================
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showToast("Сурет өлшемі 5 МБ-тан аспауы тиіс.", "warning");
+        return;
+      }
+      selectedSampleLabel = "";
+      selectedImageMime = file.type || "image/jpeg";
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        selectedImageBase64 = dataUrl.split(",")[1];
+        displayPreviewImage(dataUrl);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function selectSampleClothing(imageUrl, label) {
+      selectedSampleLabel = label;
+      displayPreviewImage(imageUrl);
+      showToast(`«${label}» үлгісі таңдалды. Енді талдауды басыңыз.`, "info");
+
+      try {
+        const resp = await fetch(imageUrl);
+        const blob = await resp.blob();
+        selectedImageMime = blob.type || "image/jpeg";
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          selectedImageBase64 = reader.result.split(",")[1];
+        };
+        reader.readAsDataURL(blob);
+      } catch (err) {
+        selectedImageBase64 = null;
+      }
+    }
+
+    function displayPreviewImage(src) {
+      document.getElementById("upload-placeholder").classList.add("hidden");
+      const previewWrapper = document.getElementById("preview-wrapper");
+      const previewImg = document.getElementById("clothing-preview");
+      previewImg.src = src;
+      previewWrapper.classList.remove("hidden");
+    }
+
+    // Drag and drop support
+    const dropzone = document.getElementById("dropzone");
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("border-forest-800", "bg-forest-50/40");
+    });
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("border-forest-800", "bg-forest-50/40");
+    });
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("border-forest-800", "bg-forest-50/40");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        const input = document.getElementById("clothing-input");
+        input.files = e.dataTransfer.files;
+        handleImageUpload({ target: input });
+      }
+    });
+
+    // ==========================================
+    // REAL GEMINI AI VISION ANALYSIS
+    // ==========================================
+    async function fetchWithRetry(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let i = 0; i < maxRetries; i++) {
+        const response = await fetch(url, options);
+        if (response.ok) return response;
+        if (response.status === 429 || response.status >= 500) {
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        } else {
+          return response;
+        }
+      }
+      throw new Error("Серверге қосылу мүмкін болмады.");
+    }
+
+    async function analyzeClothingWithAI() {
+      if (!selectedImageBase64 && !selectedSampleLabel) {
+        showToast("Алдымен киім суретін жүктеңіз немесе үлгіні таңдаңыз!", "warning");
+        return;
+      }
+
+      const emptyState = document.getElementById("stylist-empty-state");
+      const loadingState = document.getElementById("stylist-loading-state");
+      const errorState = document.getElementById("stylist-error-state");
+      const resultsState = document.getElementById("stylist-results-state");
+      const analyzeBtn = document.getElementById("analyze-btn");
+
+      emptyState.classList.add("hidden");
+      errorState.classList.add("hidden");
+      resultsState.classList.add("hidden");
+      loadingState.classList.remove("hidden");
+      analyzeBtn.disabled = true;
+
+      const apiKey = getActiveApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const promptText = `Сен кәсіби сән стилисті және экологиялық сән сарапшысысың (OutfitMind AI).
+Берілген киім суретін мұқият талдап, тек қазақ тілінде жауап бер.
+Егер суретте киім болмаса, соны сыпайы түрде айтып, жалпы сән кеңесін бер.
+Киімнің түрін, түсін, стилін және экологиялық күтім кеңесін анықта.
+Сонымен қатар осы киімге сәйкес келетін 3 түрлі дайын образ (1: Күнделікті Casual, 2: Іскерлік Smart Office, 3: Кешкі Minimal Chic) құрастыр.`;
+
+      const parts = [{ text: promptText }];
+      if (selectedImageBase64) {
+        parts.push({
+          inlineData: {
+            mimeType: selectedImageMime,
+            data: selectedImageBase64
+          }
+        });
+      } else {
+        parts.push({ text: `Таңдалған киім үлгісі: ${selectedSampleLabel}` });
+      }
+
+      const payload = {
+        contents: [{ role: "user", parts: parts }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              title: { type: "STRING", description: "Киімнің қысқаша атауы қазақ тілінде" },
+              clothingType: { type: "STRING", description: "Киім түрі (мысалы: Классикалық пиджак)" },
+              color: { type: "STRING", description: "Негізгі түсі және реңкі" },
+              style: { type: "STRING", description: "Стиль бағыты (мысалы: Минимализм, Оверсайз)" },
+              ecoTip: { type: "STRING", description: "Қысқаша экологиялық кеңес" },
+              outfits: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    name: { type: "STRING", description: "Образ атауы (мысалы: Күнделікті серуен)" },
+                    occasion: { type: "STRING", description: "Қайда киюге болады" },
+                    description: { type: "STRING", description: "Образдың толық сипаттамасы: немен үйлестіру керек, аяқ киім мен аксессуарлар" },
+                    visualTheme: { type: "STRING", enum: ["casual", "office", "evening"] }
+                  },
+                  required: ["name", "occasion", "description", "visualTheme"]
+                }
+              }
+            },
+            required: ["title", "clothingType", "color", "style", "ecoTip", "outfits"]
+          }
+        }
+      };
+
+      try {
+        const response = await fetchWithRetry(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error(`API қатесі (${response.status}). API кілтін тексеріңіз.`);
+        }
+
+        const data = await response.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new Error("AI жауабы бос қайтты.");
+        }
+
+        const parsed = JSON.parse(rawText);
+        renderStylistResults(parsed);
+        loadingState.classList.add("hidden");
+        resultsState.classList.remove("hidden");
+        showToast("Gemini AI талдауы сәтті аяқталды!", "success");
+      } catch (error) {
+        loadingState.classList.add("hidden");
+        errorState.classList.remove("hidden");
+        document.getElementById("stylist-error-msg").textContent =
+          `Нақты Gemini AI талдауы орындалмады (${error.message}). Біз жалған нәтиже көрсетпейміз — API кілтін тексеріп қайта байқап көріңіз.`;
+      } finally {
+        analyzeBtn.disabled = false;
+      }
+    }
+
+    function renderStylistResults(result) {
+      document.getElementById("ai-detected-title").textContent = result.title || "Анықталған киім";
+      document.getElementById("ai-type").textContent = result.clothingType || "—";
+      document.getElementById("ai-color").textContent = result.color || "—";
+      document.getElementById("ai-style").textContent = result.style || "—";
+      document.getElementById("ai-eco-note").textContent = result.ecoTip || "Саналы тұтыну";
+
+      const outfitImages = {
+        casual: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80",
+        office: "https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=600&q=80",
+        evening: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=600&q=80"
+      };
+
+      const fallbackImages = [
+        outfitImages.casual,
+        outfitImages.office,
+        outfitImages.evening
+      ];
+
+      const grid = document.getElementById("ai-outfits-grid");
+      grid.innerHTML = "";
+
+      (result.outfits || []).slice(0, 3).forEach((outfit, idx) => {
+        const imgSrc = outfitImages[outfit.visualTheme] || fallbackImages[idx % 3];
+        const card = document.createElement("div");
+        card.className = "bg-beige-50 rounded-2xl border border-beige-200 overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition";
+        card.innerHTML = `
+          <div>
+            <div class="relative h-48 bg-beige-200 overflow-hidden">
+              <img src="${imgSrc}" onerror="this.src='https://placehold.co/500x400/1B3B2B/F4EFE6?text=Образ+${idx + 1}'" alt="${outfit.name}" class="w-full h-full object-cover" />
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-forest-900/85 text-beige-50 text-[10px] font-bold uppercase tracking-wider">
+                Образ #${idx + 1}
+              </span>
+            </div>
+            <div class="p-4">
+              <span class="text-[11px] font-semibold text-forest-700 block">${outfit.occasion}</span>
+              <h5 class="font-editorial text-xl font-bold text-forest-900 mt-0.5 mb-2">${outfit.name}</h5>
+              <p class="text-xs text-forest-900/75 leading-relaxed">${outfit.description}</p>
+            </div>
+          </div>
+          <div class="px-4 pb-4">
+            <span class="inline-block text-[11px] font-semibold text-forest-800 bg-forest-100 px-2.5 py-1 rounded-lg">
+              Эко-үйлесім ✓
+            </span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // ==========================================
+    // AI PRICE ESTIMATOR (KZT)
+    // ==========================================
+    function calculateClothingPrice(event) {
+      event.preventDefault();
+      const type = document.getElementById("est-type").value;
+      const brand = document.getElementById("est-brand").value;
+      const condition = document.querySelector('input[name="condition"]:checked').value;
+      const material = document.getElementById("est-material").value.trim();
+
+      const basePrices = {
+        coat: 28000,
+        blazer: 19000,
+        dress: 16000,
+        jeans: 14000,
+        sweater: 13500,
+        shoes: 21000,
+        bag: 17500
+      };
+
+      const brandMultipliers = {
+        mass_eco: 1.0,
+        mid_premium: 1.45,
+        denim_classic: 1.35,
+        local_kazakh: 1.25,
+        luxury: 2.6
+      };
+
+      const conditionMultipliers = {
+        new: 1.15,
+        excellent: 0.9,
+        good: 0.68,
+        fair: 0.42
+      };
+
+      const waterMap = {
+        coat: "4 800 литр",
+        blazer: "3 400 литр",
+        dress: "2 900 литр",
+        jeans: "7 500 литр",
+        sweater: "3 100 литр",
+        shoes: "4 200 литр",
+        bag: "2 500 литр"
+      };
+
+      let estimated = basePrices[type] * brandMultipliers[brand] * conditionMultipliers[condition];
+      if (material.toLowerCase().includes("кашемир") || material.toLowerCase().includes("жібек") || material.toLowerCase().includes("зығыр")) {
+        estimated *= 1.18;
+      }
+
+      const minPrice = Math.round((estimated * 0.9) / 500) * 500;
+      const maxPrice = Math.round((estimated * 1.12) / 500) * 500;
+      const ecoPoints = Math.round(minPrice / 45);
+
+      document.getElementById("estimated-price-range").textContent =
+        `${minPrice.toLocaleString("ru-RU")} – ${maxPrice.toLocaleString("ru-RU")} ₸`;
+      document.getElementById("price-eco-points").textContent = `+${ecoPoints} EcoPoints`;
+      document.getElementById("price-water-saved").textContent = waterMap[type] || "2 700 литр";
+
+      const conditionLabels = {
+        new: "жаңа күйі",
+        excellent: "өте жақсы сақталуы",
+        good: "жақсы жағдайы",
+        fair: "апсайклинг әлеуеті"
+      };
+      document.getElementById("price-explanation").textContent =
+        `Киімнің ${conditionLabels[condition]} және таңдалған бренд санаты ескерілді. Бұл киімді Smart Exchange бөлімінде осы құнға тең бұйымға айырбастауға болады.`;
+
+      showToast("Нарықтық баға теңгемен есептелді!", "success");
+    }
+
+    // ==========================================
+    // SMART EXCHANGE CATALOG & OFFERS
+    // ==========================================
+    let exchangeItems = [
+      {
+        id: 1,
+        title: "Табиғи зығыр пиджак (Бежевый)",
+        category: "outerwear",
+        size: "M",
+        condition: "Өте жақсы",
+        owner: "Аружан К. • Алматы",
+        description: "100% табиғи зығыр матадан тігілген, көктем-жаз маусымына арналған жеңіл пиджак.",
+        image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=80",
+        offered: false
+      },
+      {
+        id: 2,
+        title: "Изумруд түсті миди көйлек",
+        category: "dresses",
+        size: "S",
+        condition: "Жаңа",
+        owner: "Мәдина Т. • Астана",
+        description: "Қою жасыл реңкті экологиялық вискоза көйлек. Кешкі кездесулерге өте сәнді.",
+        image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=80",
+        offered: false
+      },
+      {
+        id: 3,
+        title: "Винтаж органикалық джинсы",
+        category: "casual",
+        size: "L",
+        condition: "Жақсы",
+        owner: "Данияр Б. • Алматы",
+        description: "Суды аз тұтыну технологиясымен боялған тығыз мақта джинсы шалбары.",
+        image: "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=700&q=80",
+        offered: false
+      },
+      {
+        id: 4,
+        title: "Жүннен тоқылған минимал пальто",
+        category: "outerwear",
+        size: "M",
+        condition: "Өте жақсы",
+        owner: "Салтанат Е. • Шымкент",
+        description: "Жылы, классикалық пішімді пальто. Басқа сырт киімге немесе сөмкеге айырбастаймын.",
+        image: "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=700&q=80",
+        offered: false
+      },
+      {
+        id: 5,
+        title: "Эко-былғары кросс-боди сөмке",
+        category: "accessories",
+        size: "One Size",
+        condition: "Жаңа",
+        owner: "Әйгерім Н. • Алматы",
+        description: "Өсімдік негізіндегі эко-былғарыдан жасалған ықшам сөмке.",
+        image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=80",
+        offered: false
+      },
+      {
+        id: 6,
+        title: "Ақ органикалық мақта жейде",
+        category: "casual",
+        size: "S",
+        condition: "Өте жақсы",
+        owner: "Ерлан М. • Қарағанды",
+        description: "Күнделікті және кеңсе стиліне арналған базалық ақ жейде.",
+        image: "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=700&q=80",
+        offered: false
+      }
+    ];
+
+    let currentExchangeFilter = "all";
+
+    function renderExchangeItems() {
+      const grid = document.getElementById("exchange-grid");
+      grid.innerHTML = "";
+
+      const filtered = currentExchangeFilter === "all"
+        ? exchangeItems
+        : exchangeItems.filter(item => item.category === currentExchangeFilter);
+
+      filtered.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "bg-beige-50 rounded-3xl border border-beige-200 overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition group";
+        card.innerHTML = `
+          <div>
+            <div class="relative h-64 bg-beige-200 overflow-hidden">
+              <img src="${item.image}" onerror="this.src='https://placehold.co/600x600/E8DFD1/1B3B2B?text=Smart+Exchange'" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+              <div class="absolute top-3.5 left-3.5 flex gap-2">
+                <span class="px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm text-forest-900 text-xs font-bold shadow-sm">
+                  Өлшемі: ${item.size}
+                </span>
+                <span class="px-3 py-1 rounded-full bg-forest-800/90 text-beige-50 text-xs font-semibold">
+                  ${item.condition}
+                </span>
+              </div>
+            </div>
+            <div class="p-6">
+              <span class="text-xs font-medium text-forest-700">${item.owner}</span>
+              <h3 class="font-editorial text-2xl font-bold text-forest-900 mt-1 mb-2">${item.title}</h3>
+              <p class="text-xs text-forest-900/75 leading-relaxed">${item.description}</p>
+            </div>
+          </div>
+          <div class="px-6 pb-6">
+            ${
+              item.offered
+                ? `<button disabled class="w-full py-3 rounded-xl bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold cursor-default">
+                    Ұсыныс жіберілді ✓
+                  </button>`
+                : `<button onclick="openExchangeOfferModal(${item.id})" class="w-full py-3 rounded-xl bg-forest-800 text-beige-50 hover:bg-forest-900 text-xs font-semibold transition shadow-sm">
+                    Айырбастау ұсынысын жіберу
+                  </button>`
+            }
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterExchange(category, btn) {
+      currentExchangeFilter = category;
+      document.querySelectorAll(".exchange-filter-btn").forEach(b => {
+        b.classList.remove("bg-forest-800", "text-beige-50");
+        b.classList.add("bg-beige-100", "text-forest-900");
+      });
+      btn.classList.remove("bg-beige-100", "text-forest-900");
+      btn.classList.add("bg-forest-800", "text-beige-50");
+      renderExchangeItems();
+    }
+
+    function openExchangeOfferModal(itemId) {
+      const item = exchangeItems.find(i => i.id === itemId);
+      if (!item) return;
+      document.getElementById("exchange-target-id").value = item.id;
+      document.getElementById("exchange-target-info").innerHTML =
+        `Таңдалған киім: <strong>${item.title}</strong> (${item.size} өлшемі, ${item.owner})`;
+      openModal("exchange-modal");
+    }
+
+    function submitExchangeOffer(event) {
+      event.preventDefault();
+      const targetId = Number(document.getElementById("exchange-target-id").value);
+      const item = exchangeItems.find(i => i.id === targetId);
+      if (item) {
+        item.offered = true;
+        renderExchangeItems();
+      }
+      document.getElementById("offer-item-name").value = "";
+      document.getElementById("offer-contact").value = "";
+      document.getElementById("offer-message").value = "";
+      closeModal("exchange-modal");
+      showToast("Айырбастау ұсынысы иесіне сәтті жіберілді!", "success");
+    }
+
+    function addNewExchangeItem(event) {
+      event.preventDefault();
+      const title = document.getElementById("new-item-title").value.trim();
+      const category = document.getElementById("new-item-category").value;
+      const size = document.getElementById("new-item-size").value;
+      const desc = document.getElementById("new-item-desc").value.trim();
+
+      const categoryImages = {
+        outerwear: "https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=700&q=80",
+        dresses: "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=700&q=80",
+        casual: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80",
+        accessories: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=700&q=80"
+      };
+
+      exchangeItems.unshift({
+        id: Date.now(),
+        title: title,
+        category: category,
+        size: size,
+        condition: "Өте жақсы",
+        owner: "Сіз • OYLAB Қатысушы",
+        description: desc,
+        image: categoryImages[category],
+        offered: false
+      });
+
+      document.getElementById("new-item-title").value = "";
+      document.getElementById("new-item-desc").value = "";
+      closeModal("add-item-modal");
+      renderExchangeItems();
+      showToast("Киіміңіз Smart Exchange каталогына қосылды!", "success");
+    }
+
+    // ==========================================
+    // ECO IMPACT INTERACTIVE CALCULATOR
+    // ==========================================
+    function updateEcoImpact(count) {
+      const n = Number(count);
+      document.getElementById("slider-clothes-val").textContent = `${n} киім / жыл`;
+      document.getElementById("personal-water").textContent = `${(n * 2700).toLocaleString("ru-RU")} л`;
+      document.getElementById("personal-co2").textContent = `${(n * 8).toLocaleString("ru-RU")} кг`;
+      document.getElementById("personal-money").textContent = `${(n * 15000).toLocaleString("ru-RU")} ₸`;
+    }
+
+    // Initialize on load
+    window.addEventListener("DOMContentLoaded", () => {
+      updateApiStatusUI();
+      renderExchangeItems();
+      updateEcoImpact(8);
+    });
+  </script>
+</body>
+</html>
